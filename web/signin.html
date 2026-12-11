@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in: Backtest Lab</title>
+<meta name="theme-color" content="#09090b">
+<link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%230a0a0b'/%3E%3Cpath d='M7 3v18' stroke='%23c9c9ce' stroke-width='1.6'/%3E%3Crect x='4.25' y='8' width='5.5' height='9' fill='%23c9c9ce'/%3E%3Cpath d='M17 2v17' stroke='%23d71920' stroke-width='1.6'/%3E%3Crect x='14.25' y='4.5' width='5.5' height='10' fill='%23d71920'/%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+<a class="brand auth-brand" href="/" aria-label="Backtest Lab home">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2.5v19" stroke="#c9c9ce" stroke-width="1.5"/><rect x="4.25" y="8" width="5.5" height="9" fill="#c9c9ce"/><path d="M17 1.5v17" stroke="#d71920" stroke-width="1.5"/><rect x="14.25" y="4.5" width="5.5" height="10" fill="#d71920"/></svg>
+  <span>Backtest Lab</span>
+</a>
+<main class="auth">
+  <div class="auth-card">
+    <div class="seg auth-tabs" role="tablist" aria-label="Sign in or create an account">
+      <button type="button" role="tab" id="tab-up" aria-pressed="true" aria-selected="true">Create account</button>
+      <button type="button" role="tab" id="tab-in" aria-pressed="false" aria-selected="false">Sign in</button>
+    </div>
+    <h1 class="auth-h" id="auth-h">Start testing your ideas</h1>
+    <p class="auth-sub" id="auth-sub">Your first 3 backtests are free. No card needed.</p>
+    <form id="auth-form" class="auth-form" novalidate>
+      <label class="f" id="name-row"><span>Your name</span><input type="text" id="name" autocomplete="name" maxlength="60"></label>
+      <label class="f"><span>Email</span><input type="email" id="email" autocomplete="email" required></label>
+      <label class="f"><span>Password</span><input type="password" id="password" autocomplete="new-password" minlength="8" required>
+        <span class="hint" id="pw-hint">At least 8 characters.</span></label>
+      <p class="auth-err" id="auth-err" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg" id="auth-btn">Create account</button>
+    </form>
+  </div>
+  <p class="foot-legal auth-legal">Not financial advice. Past results don't predict the future.</p>
+</main>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  let mode = location.pathname === "/signin" && !new URLSearchParams(location.search).has("new") ? "in" : "up";
+  function set(m) {
+    mode = m;
+    const up = m === "up";
+    $("#tab-up").setAttribute("aria-pressed", up); $("#tab-up").setAttribute("aria-selected", up);
+    $("#tab-in").setAttribute("aria-pressed", !up); $("#tab-in").setAttribute("aria-selected", !up);
+    $("#name-row").hidden = !up; $("#pw-hint").hidden = !up;
+    $("#auth-h").textContent = up ? "Start testing your ideas" : "Welcome back";
+    $("#auth-sub").textContent = up ? "Your first 3 backtests are free. No card needed." : "Sign in to get back to your charts and saved results.";
+    $("#auth-btn").textContent = up ? "Create account" : "Sign in";
+    $("#password").autocomplete = up ? "new-password" : "current-password";
+    $("#auth-err").textContent = "";
+    document.title = (up ? "Create account" : "Sign in") + ": Backtest Lab";
+  }
+  if (location.pathname === "/signup") mode = "up";
+  set(mode);
+  $("#tab-up").addEventListener("click", () => set("up"));
+  $("#tab-in").addEventListener("click", () => set("in"));
+  $("#auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#auth-btn"), err = $("#auth-err");
+    err.textContent = "";
+    const body = { email: $("#email").value, password: $("#password").value, name: $("#name").value };
+    if (!body.email || !body.password) { err.textContent = "Fill in your email and password."; return; }
+    btn.disabled = true;
+    try {
+      const r = await fetch(mode === "up" ? "/api/signup" : "/api/signin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Something went wrong");
+      const next = new URLSearchParams(location.search).get("next");
+      location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/app";
+    } catch (x) { err.textContent = x.message + "."; btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest Lab: backtesting that works</title>
+<meta name="description" content="Test your trading idea on 12 years of real 1-minute forex prices. Every trade on a live chart, spreads and swaps included, and a straight answer in seconds.">
+<meta name="theme-color" content="#09090b">
+<link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%230a0a0b'/%3E%3Cpath d='M7 3v18' stroke='%23c9c9ce' stroke-width='1.6'/%3E%3Crect x='4.25' y='8' width='5.5' height='9' fill='%23c9c9ce'/%3E%3Cpath d='M17 2v17' stroke='%23d71920' stroke-width='1.6'/%3E%3Crect x='14.25' y='4.5' width='5.5' height='10' fill='%23d71920'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/" aria-label="Backtest Lab home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2.5v19" stroke="#c9c9ce" stroke-width="1.5"/><rect x="4.25" y="8" width="5.5" height="9" fill="#c9c9ce"/><path d="M17 1.5v17" stroke="#d71920" stroke-width="1.5"/><rect x="14.25" y="4.5" width="5.5" height="10" fill="#d71920"/></svg>
+      <span>Backtest Lab</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#honest">What's included</a>
+      <a href="#strategies">Strategies</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="top-actions">
+      <a class="signin" href="/signin">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/signup">Try it free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <h1 class="display">Backtesting that works.</h1>
+    <div class="hero-row">
+      <p class="hero-sub">Test your forex strategy on 12 years of real 1&#8209;minute prices. See every trade on the chart, with spreads and swaps taken off, and know whether it makes money before you risk any.</p>
+      <div class="hero-cta">
+        <div class="hero-btns">
+          <a class="btn btn-primary btn-lg" href="/signup">Get 3 free backtests</a>
+          <a class="btn btn-ghost btn-lg" href="#pricing">See pricing</a>
+        </div>
+        <p class="hero-micro">No card needed. Set up in under a minute.</p>
+      </div>
+    </div>
+    <figure class="shot">
+      <picture><source media="(max-width: 640px)" srcset="/img/app-trade.webp" width="1100" height="622"><img src="/img/app-workspace.webp" width="1440" height="860" alt="The Backtest Lab workspace: strategy rules on the left, a EUR/USD candlestick chart with every trade marked, and the result above it."></picture>
+    </figure>
+    <dl class="stats">
+      <div><dt>Years of data</dt><dd>12</dd></div>
+      <div><dt>1-minute bars per market</dt><dd>4.4M</dd></div>
+      <div><dt>Forex markets</dt><dd>3</dd></div>
+      <div><dt>Time to a result</dt><dd>Seconds</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap sec" id="why" aria-labelledby="why-h">
+    <h2 class="h2" id="why-h">Stop finding out with real money</h2>
+    <p class="sec-lede">Most strategies that look good on a few charts lose once spreads and bad weeks are counted. Here is the difference testing makes.</p>
+    <div class="vs" role="table" aria-label="Guessing compared with Backtest Lab">
+      <div class="vs-row vs-head" role="row"><span role="columnheader"></span><span role="columnheader">Trading it to find out</span><span role="columnheader">Backtest Lab</span></div>
+      <div class="vs-row" role="row"><span role="rowheader">How long</span><span role="cell">Months of live or demo trading</span><span role="cell">12 years tested in seconds</span></div>
+      <div class="vs-row" role="row"><span role="rowheader">What it costs</span><span role="cell">Every losing trade along the way</span><span role="cell">A subscription, and no trades</span></div>
+      <div class="vs-row" role="row"><span role="rowheader">Costs counted</span><span role="cell">Often forgotten when you judge it</span><span role="cell">Spread and swap on every trade</span></div>
+      <div class="vs-row" role="row"><span role="rowheader">Lucky streaks</span><span role="cell">Easy to mistake for an edge</span><span role="cell">Split in two halves, checked year by year</span></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="how" aria-labelledby="how-h">
+    <h2 class="h2" id="how-h">How it works</h2>
+    <p class="sec-lede">No code and no spreadsheets. If you can describe your setup, you can test it.</p>
+    <div class="steps">
+      <article class="step">
+        <div class="step-img"><img src="/img/app-rules.webp" alt="The rules panel: range times, range size, breakout or fake-out." loading="lazy"></div>
+        <div class="step-body"><h3>Set your rules</h3><p>Pick a market, the hours of your range, breakout or fake-out, your stop and your target. Or start from a popular strategy and change it.</p></div>
+      </article>
+      <article class="step">
+        <div class="step-img"><img src="/img/app-trade.webp" alt="One trade on the chart with its entry, stop and target lines." loading="lazy"></div>
+        <div class="step-body"><h3>Watch every trade</h3><p>Test a single year or all twelve. Every entry and exit lands on a real candlestick chart. Click any trade to see exactly what happened.</p></div>
+      </article>
+      <article class="step">
+        <div class="step-img"><img class="fit" src="/img/app-verdict.webp" alt="The verdict: average result a trade after costs, total, and the pass checks." loading="lazy"></div>
+        <div class="step-body"><h3>Get a straight answer</h3><p>A clear verdict after spreads and swaps, how it did year by year, and how the same rules do on the other markets.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="honest" aria-labelledby="honest-h">
+    <h2 class="h2" id="honest-h">Realistic by default</h2>
+    <p class="sec-lede">Most backtests flatter the idea. These rules are fixed, so a result can't.</p>
+    <div class="facts">
+      <div class="fact"><p class="fact-big">1.0<small>pip</small></p><p class="fact-t">Spread on every EUR/USD trade</p><p>GBP/USD pays 1.5 and USD/JPY 1.2. Trades held overnight pay swap. You see every result with and without costs.</p></div>
+      <div class="fact"><p class="fact-big">4.4M</p><p class="fact-t">One-minute bars per market</p><p>January 2015 to November 2026. When the stop and the target are hit in the same minute, the trade counts as a loss.</p></div>
+      <div class="fact"><p class="fact-big">2<small>halves</small></p><p class="fact-t">Every test is split in two</p><p>An idea that only worked in the first half was fitted to the past. A pass has to make money in the second half too.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="strategies" aria-labelledby="strat-h">
+    <h2 class="h2" id="strat-h">Strategies you can test</h2>
+    <div class="strats">
+      <div class="strat own"><h3>Build your own</h3><span class="kind">Any time of day</span><p>Mark a range, then trade the breakout or the fake-out back inside, with your own stop, target and close-out time.</p></div>
+      <div class="strat"><h3>Asian range breakout</h3><span class="kind">Same day</span><p>The midnight to 08:00 London range, traded on the first 15-minute close outside it.</p></div>
+      <div class="strat"><h3>New York open momentum</h3><span class="kind">Same day</span><p>The first half hour of New York, traded on the break before 10:30.</p></div>
+      <div class="strat"><h3>Asian range fade</h3><span class="kind">Same day</span><p>Price pokes out of the Asian range and closes back inside. Trade it back the other way.</p></div>
+      <div class="strat"><h3>Monday range breakout</h3><span class="kind">Holds for days</span><p>Stop orders beyond Monday's high and low, held until Friday afternoon.</p></div>
+      <div class="strat"><h3>Inside-day breakout</h3><span class="kind">Holds for days</span><p>A day inside the one before it, then a break of its high or low, held up to five days.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="pricing" aria-labelledby="price-h">
+    <h2 class="h2" id="price-h">Try it free, then go unlimited</h2>
+    <p class="sec-lede">Your first 3 backtests are free, with every feature. When you're ready for more, pick a plan.</p>
+    <div class="prices">
+      <div class="price">
+        <h3>Free</h3>
+        <p class="price-amt"><b>$0</b></p>
+        <p class="price-note">No card needed</p>
+        <ul><li>3 full backtests</li><li>All markets and strategies</li><li>Every trade on the chart</li><li>Verdict after costs</li></ul>
+        <a class="btn btn-ghost btn-lg" href="/signup">Start free</a>
+      </div>
+      <div class="price">
+        <h3>Pro monthly</h3>
+        <p class="price-amt"><b data-price="monthly">$29</b> / month</p>
+        <p class="price-note">Cancel any time</p>
+        <ul><li>Unlimited backtests</li><li>Test as many ideas as you like</li><li>Save and share results</li><li>Trade lists as CSV</li></ul>
+        <a class="btn btn-ghost btn-lg" href="/signup">Start free, upgrade later</a>
+      </div>
+      <div class="price best">
+        <span class="plan-flag">Best value</span>
+        <h3>Pro yearly</h3>
+        <p class="price-amt"><b data-price="yearly">$199</b> / year</p>
+        <p class="price-note">Works out at $16.58 a month</p>
+        <ul><li>Everything in Pro monthly</li><li>Over 40% less than monthly</li><li>One payment a year</li><li>Cancel any time</li></ul>
+        <a class="btn btn-primary btn-lg" href="/signup">Start free, upgrade later</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="faq" aria-labelledby="faq-h">
+    <h2 class="h2" id="faq-h">Questions</h2>
+    <div class="faq">
+      <details><summary>What do I get for free?</summary><p>Three complete backtests on any market, strategy and period, with the chart, every trade and the full verdict. No card, no time limit.</p></details>
+      <details><summary>Do I need to know how to code?</summary><p>No. You set your rules in a form: the hours of your range, breakout or fake-out, stop, target and when to close. Or start from one of five popular strategies.</p></details>
+      <details><summary>Will this make me money?</summary><p>No tool can promise that. Backtest Lab shows how a set of rules would have done on 12 years of real prices after costs. Most ideas fail that test, and finding out here costs far less than finding out in a live account.</p></details>
+      <details><summary>Which markets can I test?</summary><p>EUR/USD, GBP/USD and USD/JPY, on 1-minute prices from January 2015 to November 2026. More markets are planned.</p></details>
+      <details><summary>Can I cancel?</summary><p>Yes, any time. Monthly plans stop at the end of the month you've paid for.</p></details>
+      <details><summary>Where does the price data come from?</summary><p>HistData.com 1-minute bars. Every trade pays the spread, trades held overnight pay swap, and if the stop and target are hit in the same minute the trade counts as a loss.</p></details>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="band-h">
+    <div class="wrap band-in">
+      <h2 id="band-h">Test it before you trade it.</h2>
+      <a class="btn btn-dark btn-lg" href="/signup">Get 3 free backtests</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>Not financial advice. Past results don't predict the future. Trading forex puts your money at risk.</p>
+    <p>Data: HistData.com 1-minute bars · Charts: <a href="https://www.tradingview.com/" rel="noopener">TradingView Lightweight Charts</a></p>
+  </div>
+</footer>
+<script>
+fetch("/api/plans").then((r) => r.json()).then((d) => (d.plans || []).forEach((p) => {
+  const el = document.querySelector(`[data-price="${p.id}"]`); if (el) el.textContent = "$" + p.price;
+})).catch(() => {});
+</script>
+</body>
+</html>

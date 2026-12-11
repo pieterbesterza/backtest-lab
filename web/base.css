@@ -1,0 +1,106 @@
+/* Backtest Lab: trading-desk look (see DESIGN.md).
+   Black ground, one deep red for the brand and actions, the usual chart green and red for gains and losses.
+   Public Sans for text, IBM Plex Mono for figures. Container 1240px. */
+
+@font-face { font-family: "Public Sans"; src: url("/fonts/public-sans-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+
+:root {
+  --ground: #0a0a0b;
+  --surface: #121214;
+  --raised: #1a1a1d;
+  --raised-2: #242428;
+  --line: #222226;
+  --line-2: #34343a;
+  --ink: #f4f4f5;
+  --ink-2: #c9c9ce;
+  --muted: #8b8b93;
+  --accent: #d71920;
+  --accent-hover: #ec2a31;
+  --on-accent: #ffffff;
+  --pos: #22ab94;
+  --neg: #f23645;
+  --warn: #e2a03f;
+  --font: "Public Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --wrap: 1240px;
+  --margin: clamp(18px, 4vw, 40px);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; min-height: 100vh;
+  display: flex; flex-direction: column; }
+main { flex: 1; }
+::selection { background: var(--accent); color: var(--on-accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; border: 3px solid var(--ground); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: #ff5c66; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--margin)); margin: 0 auto; padding: 0 var(--margin); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 12px; border-radius: 6px; z-index: 100; }
+.skip:focus { left: 8px; }
+.show-sm { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 4px;
+  border: 0; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap;
+  transition: background .12s, color .12s, box-shadow .12s; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-ghost:hover { background: var(--raised); box-shadow: inset 0 0 0 1px #4a4a52; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-lg { height: 44px; padding: 0 22px; font-size: 15px; }
+.btn-xl { height: 48px; padding: 0 26px; font-size: 16px; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.link { background: none; border: 0; padding: 0; color: #ff5c66; font-weight: 600; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--accent-hover); }
+
+/* ---------- Top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; background: rgba(9,9,11,.96); border-bottom: 1px solid var(--line); }
+.topbar-in { display: flex; align-items: center; gap: 28px; height: 56px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px;
+  letter-spacing: -0.01em; }
+.brand svg { width: 22px; height: 22px; }
+.nav { display: flex; gap: 24px; margin-left: 12px; }
+.nav a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px; position: relative; padding: 6px 0; transition: color .15s; }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); }
+.nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); border-radius: 2px; }
+.top-cta { margin-left: auto; }
+
+
+/* ---------- Form fields (shared) ---------- */
+.f { display: grid; gap: 6px; min-width: 0; }
+.f > span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.f input, .f select { height: 34px; width: 100%; background: var(--ground); border: 1px solid var(--line-2); border-radius: 4px;
+  padding: 0 10px; font-size: 14px; font-family: var(--mono); font-variant-numeric: tabular-nums; transition: border-color .15s; }
+.f input:hover, .f select:hover { border-color: #55555f; }
+.f input:focus, .f select:focus { outline: none; border-color: var(--accent); }
+.f input.bad { border-color: var(--neg); }
+.f .hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.seg { display: flex; background: var(--ground); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px; gap: 2px; }
+.seg button { flex: 1; height: 28px; border: 0; border-radius: 3px; background: none; color: var(--muted); font-weight: 500; font-size: 13px; padding: 0 8px; white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--raised-2); color: var(--ink); }
+.foot-legal { color: var(--muted); font-size: 13px; }
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.f select { font-family: var(--font); }

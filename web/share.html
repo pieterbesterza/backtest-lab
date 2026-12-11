@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest result: Backtest Lab</title>
+<meta name="theme-color" content="#09090b">
+<link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/results.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%230a0a0b'/%3E%3Cpath d='M7 3v18' stroke='%23c9c9ce' stroke-width='1.6'/%3E%3Crect x='4.25' y='8' width='5.5' height='9' fill='%23c9c9ce'/%3E%3Cpath d='M17 2v17' stroke='%23d71920' stroke-width='1.6'/%3E%3Crect x='14.25' y='4.5' width='5.5' height='10' fill='%23d71920'/%3E%3C/svg%3E">
+<style>
+  .share-main { padding-bottom: 40px; }
+  .res-title { font-size: clamp(24px, 2.6vw, 32px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/" aria-label="Backtest Lab home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2.5v19" stroke="#c9c9ce" stroke-width="1.5"/><rect x="4.25" y="8" width="5.5" height="9" fill="#c9c9ce"/><path d="M17 1.5v17" stroke="#d71920" stroke-width="1.5"/><rect x="14.25" y="4.5" width="5.5" height="10" fill="#d71920"/></svg>
+      <span>Backtest Lab</span>
+    </a>
+    <div class="top-actions" style="margin-left:auto">
+      <a class="signin" href="/signin">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/signup">Test your own idea</a>
+    </div>
+  </div>
+</header>
+<main class="wrap share-main" id="body"><p class="m" style="padding:40px 0">Loading the result…</p></main>
+<section class="band" aria-labelledby="band-h">
+  <div class="wrap band-in">
+    <h2 id="band-h">Got your own idea? Test it.</h2>
+    <a class="btn btn-dark btn-xl" href="/signup">Start testing free</a>
+  </div>
+</section>
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>Not financial advice. Past results don't predict the future. Trading forex puts your money at risk.</p>
+    <p>Data: HistData.com 1-minute bars</p>
+  </div>
+</footer>
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+<script src="/charts.js"></script>
+<script src="/results.js"></script>
+<script>
+(async function () {
+  const host = document.getElementById("body");
+  const slug = (location.pathname.match(/^\/r\/([a-z0-9-]+)/) || [])[1];
+  try {
+    const r = await fetch("/api/runs/" + encodeURIComponent(slug || "x"));
+    const doc = await r.json();
+    if (!r.ok) throw new Error(doc.error || "Not found");
+    document.title = `${doc.title || doc.result.strategy_name}: Backtest Lab`;
+    Results.render(host, doc.result, { shared: true, title: doc.title, note: doc.note, animate: true });
+  } catch (e) {
+    host.innerHTML = `<div class="state error" role="alert" style="padding:60px 0"><h2>This result isn't here</h2><p>${Results.esc(e.message)}. It may have been deleted.</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>

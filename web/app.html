@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest Lab</title>
+<meta name="theme-color" content="#09090b">
+<link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/results.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='%230a0a0b'/%3E%3Cpath d='M7 3v18' stroke='%23c9c9ce' stroke-width='1.6'/%3E%3Crect x='4.25' y='8' width='5.5' height='9' fill='%23c9c9ce'/%3E%3Cpath d='M17 2v17' stroke='%23d71920' stroke-width='1.6'/%3E%3Crect x='14.25' y='4.5' width='5.5' height='10' fill='%23d71920'/%3E%3C/svg%3E">
+</head>
+<body class="ws-body">
+<header class="bar">
+  <a class="brand" href="/app" aria-label="Backtest Lab">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2.5v19" stroke="#c9c9ce" stroke-width="1.5"/><rect x="4.25" y="8" width="5.5" height="9" fill="#c9c9ce"/><path d="M17 1.5v17" stroke="#d71920" stroke-width="1.5"/><rect x="14.25" y="4.5" width="5.5" height="10" fill="#d71920"/></svg>
+    <span class="hide-sm">Backtest Lab</span>
+  </a>
+  <div class="pairs" role="tablist" aria-label="Market" id="pairs"></div>
+  <div class="bar-right">
+    <span class="plan-chip" id="plan-chip"></span>
+    <button type="button" class="btn btn-primary btn-sm" id="upgrade-btn" hidden>Upgrade</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="saved-btn">Saved</button>
+    <div class="user">
+      <button type="button" class="avatar" id="user-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account"></button>
+      <div class="menu" id="user-menu" hidden>
+        <p class="menu-name" id="user-name"></p>
+        <p class="menu-mail" id="user-mail"></p>
+        <button type="button" class="menu-item" id="test-reset" hidden>Test mode: reset to free</button>
+        <button type="button" class="menu-item" id="signout">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ws">
+  <aside class="panel" aria-label="Strategy rules">
+    <form id="rules" class="panel-scroll" novalidate>
+      <section class="grp">
+        <h2>Strategy</h2>
+        <label class="f"><span class="sr-only">Strategy</span><select id="strategy"></select></label>
+        <p class="strat-desc" id="strat-desc"></p>
+        <button type="button" class="link small" id="copy-rules" hidden>Edit these rules as your own</button>
+      </section>
+      <div id="params"></div>
+      <section class="grp">
+        <h2>Test period</h2>
+        <div class="years" id="years" role="group" aria-label="Test period"></div>
+        <div class="two" id="custom-dates" hidden>
+          <label class="f"><span>From</span><input type="date" id="date-from"></label>
+          <label class="f"><span>To</span><input type="date" id="date-to"></label>
+        </div>
+      </section>
+      <section class="grp">
+        <h2>Money</h2>
+        <div class="two">
+          <label class="f"><span>Risk a trade ($)</span><input type="number" id="risk" min="1" max="100000" step="1" inputmode="decimal"></label>
+          <label class="f"><span>Cost a trade (pips)</span><input type="number" id="cost" min="0" max="20" step="0.1" inputmode="decimal"></label>
+        </div>
+      </section>
+    </form>
+    <div class="panel-foot">
+      <p class="run-note" id="run-note" aria-live="polite"></p>
+      <button type="submit" form="rules" class="btn btn-primary btn-lg run" id="run">Run backtest</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="chart-head">
+      <div class="sym"><b id="sym"></b><span class="px" id="px"></span></div>
+      <div class="seg tfs" id="tfs" role="group" aria-label="Candle size"></div>
+      <div class="summary" id="summary"></div>
+      <span class="tz-note">London time</span>
+    </div>
+    <div class="chart-box">
+      <div id="chart" class="tv"></div>
+      <div class="chart-msg" id="chart-msg" hidden></div>
+      <div class="trade-card" id="trade-card" hidden></div>
+    </div>
+    <section class="results" id="results" aria-live="polite">
+      <div class="empty">
+        <h2>Set your rules, then press Run backtest.</h2>
+        <p>Every trade lands on the chart above: arrows where you got in, dots where you got out. Click one to see its stop and target.</p>
+      </div>
+    </section>
+    <footer class="ws-foot"><p class="foot-legal">Not financial advice. Past results don't predict the future. Data: HistData.com 1-minute bars. Charts: <a href="https://www.tradingview.com/" rel="noopener">TradingView Lightweight Charts</a>.</p></footer>
+  </main>
+</div>
+
+<dialog class="pay-dlg" id="pay-dlg" aria-labelledby="pay-h">
+  <button type="button" class="pay-x" id="pay-close" aria-label="Close">×</button>
+  <p class="pay-kicker" id="pay-kicker"></p>
+  <h2 id="pay-h">Keep testing with Pro</h2>
+  <p class="pay-sub">Unlimited backtests on every market, every strategy and every year since 2015. Find out what works before you put real money on it.</p>
+  <ul class="pay-list">
+    <li>Unlimited backtests, results in seconds</li>
+    <li>Build your own rules or tune the popular strategies</li>
+    <li>Every trade on the chart, 12 years of 1-minute prices</li>
+    <li>Save and share results with a link</li>
+  </ul>
+  <div class="plans" id="plans"></div>
+  <p class="pay-note" id="pay-note"></p>
+</dialog>
+
+<dialog class="saved-dlg" id="saved-dlg" aria-labelledby="saved-h">
+  <div class="dlg-head"><h2 id="saved-h">Saved results</h2><button type="button" class="link" id="saved-close">Close</button></div>
+  <div id="saved-body"></div>
+</dialog>
+
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+<script src="/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/charts.js"></script>
+<script src="/results.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

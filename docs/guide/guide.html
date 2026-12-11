@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build your own strategy with Backtest Lab</title>
+<style>
+@font-face { font-family: "Public Sans"; src: url("../../web/fonts/public-sans-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; }
+@font-face { font-family: "Plex Mono"; src: url("../../web/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url("../../web/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; }
+@page { size: A4; margin: 18mm 17mm 20mm; }
+@page :first { margin: 0; }
+:root { --ink: #141416; --ink-2: #3c3c43; --muted: #6e6e78; --line: #e2e2e6; --soft: #f5f5f6; --red: #c8161d; --pos: #13866f; --neg: #c8161d; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 400 10.4pt/1.55 "Public Sans", system-ui, sans-serif; color: var(--ink); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; }
+p { margin: 0 0 8pt; }
+.mono, code, td.n, .num { font-family: "Plex Mono", monospace; }
+code { font-size: 9.2pt; background: var(--soft); padding: 0 3pt; border-radius: 2pt; }
+a { color: var(--red); }
+
+/* cover */
+.cover { height: 297mm; background: #0a0a0b; color: #f4f4f5; padding: 26mm 22mm; display: flex; flex-direction: column; page-break-after: always; position: relative; overflow: hidden; }
+.cover .brand { display: flex; align-items: center; gap: 9pt; font-weight: 600; font-size: 13pt; }
+.cover .kick { margin-top: auto; color: #ff5c66; font-weight: 600; font-size: 11pt; letter-spacing: .02em; }
+.cover h1 { font-size: 38pt; line-height: 1.05; margin-top: 10pt; letter-spacing: -0.025em; max-width: 14ch; }
+.cover .sub { font-size: 13pt; color: #c9c9ce; margin-top: 14pt; max-width: 42ch; }
+.cover img { width: 100%; margin-top: 18mm; border: 1px solid #34343a; border-radius: 3pt; }
+.cover .meta { margin-top: 12mm; display: flex; justify-content: space-between; color: #8b8b93; font-size: 9pt; }
+
+/* sections */
+section { page-break-before: always; }
+section.cont { page-break-before: auto; margin-top: 18pt; }
+.eyebrow { color: var(--red); font-weight: 600; font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; }
+h2 { font-size: 21pt; margin: 4pt 0 10pt; letter-spacing: -0.02em; }
+h3 { font-size: 12.5pt; margin: 16pt 0 6pt; }
+h4 { font-size: 10.6pt; margin: 10pt 0 4pt; }
+.lead { font-size: 11.6pt; color: var(--ink-2); max-width: 60ch; }
+ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
+li { margin-bottom: 3pt; }
+figure { margin: 10pt 0 12pt; page-break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid #d7d7dc; border-radius: 3pt; }
+figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 5pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; align-items: start; }
+.side { display: grid; grid-template-columns: 52mm 1fr; gap: 14pt; align-items: start; }
+.side img { width: 100%; border: 1px solid #d7d7dc; border-radius: 3pt; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.3pt; page-break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 8.4pt; padding: 5pt 6pt; border-bottom: 1.2pt solid var(--ink); }
+td { padding: 5pt 6pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.k { font-weight: 600; white-space: nowrap; }
+tr.hl td { background: #fdf1f1; }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+.box { border: 1px solid var(--line); border-left: 3pt solid var(--red); background: #fcfcfc; padding: 9pt 12pt; margin: 10pt 0; page-break-inside: avoid; border-radius: 0 3pt 3pt 0; }
+.box.g { border-left-color: var(--pos); }
+.box b:first-child { display: block; margin-bottom: 2pt; }
+.box p:last-child { margin-bottom: 0; }
+.tpl { font-family: "Plex Mono", monospace; font-size: 9.6pt; background: #0a0a0b; color: #f4f4f5; padding: 11pt 13pt; border-radius: 3pt; line-height: 1.6; page-break-inside: avoid; }
+.tpl i { color: #ff5c66; font-style: normal; }
+.toc { list-style: none; padding: 0; margin-top: 14pt; }
+.toc li { display: flex; gap: 10pt; padding: 6pt 0; border-bottom: 1px solid var(--line); font-size: 11pt; }
+.toc li span:first-child { font-family: "Plex Mono", monospace; color: var(--red); width: 18pt; }
+.call { position: relative; }
+.call .dot { position: absolute; width: 15pt; height: 15pt; margin: -7.5pt 0 0 -7.5pt; border-radius: 50%; background: var(--red); color: #fff; font: 600 8pt/15pt "Public Sans"; text-align: center; box-shadow: 0 0 0 1.5pt #fff; }
+.legend { columns: 2; column-gap: 16pt; font-size: 9.4pt; }
+.legend li { break-inside: avoid; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 22pt; margin-bottom: 7pt; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 15pt; height: 15pt; border-radius: 50%; background: var(--ink); color: #fff; font: 600 8pt/15pt "Public Sans"; text-align: center; }
+.check { list-style: none; padding: 0; }
+.check li { padding-left: 18pt; position: relative; margin-bottom: 5pt; }
+.check li::before { content: ""; position: absolute; left: 0; top: 2.5pt; width: 9pt; height: 9pt; border: 1.2pt solid var(--ink); border-radius: 1.5pt; }
+.small { font-size: 8.8pt; color: var(--muted); }
+.end { margin-top: 18pt; padding-top: 10pt; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 2.5v19" stroke="#c9c9ce" stroke-width="1.5"/><rect x="4.25" y="8" width="5.5" height="9" fill="#c9c9ce"/><path d="M17 1.5v17" stroke="#d71920" stroke-width="1.5"/><rect x="14.25" y="4.5" width="5.5" height="10" fill="#d71920"/></svg>
+    Backtest Lab
+  </div>
+  <p class="kick">Strategy guide</p>
+  <h1>Build your own strategy and test it properly</h1>
+  <p class="sub">A step-by-step guide to turning a forex idea into exact rules, testing it on 12 years of real 1-minute prices, and reading the result without fooling yourself.</p>
+  <img src="img/g-workspace.jpg" alt="">
+  <div class="meta"><span>Edition 1 · December 2026</span><span>Not financial advice</span></div>
+</div>
+
+<section style="page-break-before:auto">
+  <p class="eyebrow">Contents</p>
+  <h2>What's in this guide</h2>
+  <ol class="toc">
+    <li><span>1</span><span>What Backtest Lab does, and what it doesn't</span></li>
+    <li><span>2</span><span>Getting started: your account and free tests</span></li>
+    <li><span>3</span><span>A tour of the workspace</span></li>
+    <li><span>4</span><span>The words you need</span></li>
+    <li><span>5</span><span>Building your strategy, step by step</span></li>
+    <li><span>6</span><span>Reading your results</span></li>
+    <li><span>7</span><span>Improving a strategy without fooling yourself</span></li>
+    <li><span>8</span><span>A worked example with real numbers</span></li>
+    <li><span>9</span><span>The popular strategies</span></li>
+    <li><span>10</span><span>Saving, sharing and exporting</span></li>
+    <li><span>11</span><span>Before you trade it: a checklist</span></li>
+    <li><span>12</span><span>If something doesn't work</span></li>
+  </ol>
+  <div class="box"><b>The one idea behind everything here</b><p>A strategy only deserves your money if it made money after costs, over many trades, in more than one stretch of time. Backtest Lab is built to answer that question quickly and honestly. This guide shows you how to ask it well.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">1</p>
+  <h2>What Backtest Lab does, and what it doesn't</h2>
+  <p class="lead">Backtest Lab takes a set of trading rules and plays them out, minute by minute, over real price history. You see every trade it would have taken and whether the whole thing made money after the broker's costs.</p>
+  <h3>What it does</h3>
+  <ul>
+    <li>Tests rules on <b>EUR/USD, GBP/USD and USD/JPY</b> using 1-minute prices from January 2015 to November 2026, about 4.4 million bars per market.</li>
+    <li>Charges <b>costs on every trade</b>: a spread of 1.0 pip on EUR/USD, 1.5 on GBP/USD and 1.2 on USD/JPY, plus 0.5 pip of swap for every night a trade is held (three nights' worth on Wednesday night).</li>
+    <li>Takes the <b>pessimistic side</b> when it can't know what happened: if the stop and the target are both touched inside the same minute, the trade counts as a loss.</li>
+    <li>Splits every test into a <b>first half and a second half</b>, so you can see whether an edge lasted or only showed up once.</li>
+    <li>Puts <b>every trade on a candlestick chart</b>, so you can check that the rules did what you meant.</li>
+  </ul>
+  <h3>What it doesn't do</h3>
+  <ul>
+    <li>It doesn't predict the future. A strategy that worked for 12 years can still stop working.</li>
+    <li>It doesn't model slippage around news, missed fills, platform outages or your own mistakes. Real results are usually a little worse than a backtest.</li>
+    <li>It doesn't trade for you or give signals. It's a research tool.</li>
+  </ul>
+  <div class="box"><b>Why test first</b><p>Finding out that a strategy doesn't work on a live account costs real losses and months of time. Finding out here costs a few seconds. Most ideas fail the test, and that's the point: every failed idea is money you didn't lose.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">2</p>
+  <h2>Getting started</h2>
+  <h3>Create your account</h3>
+  <p>Go to the home page and press <b>Get 3 free backtests</b>, or open <code>/signup</code>. Enter your name, email and a password of at least 8 characters. You land straight in the workspace.</p>
+  <figure><img src="img/g-signup.jpg" alt=""><figcaption>The sign-up page. Use the Sign in tab next time.</figcaption></figure>
+  <h3>Your free tests</h3>
+  <p>A free account includes <b>3 complete backtests</b> with every feature. The top bar shows how many you have left. Running a test uses one; the runs on the other two markets that follow it (see section 6) are included and don't use any more.</p>
+  <figure><img src="img/g-free-top.jpg" alt=""><figcaption>A free account: the counter and the Upgrade button sit top right.</figcaption></figure>
+  <h3>Going unlimited</h3>
+  <p>When your free tests are used, the Run button turns into <b>Upgrade to run</b> and the plans appear. Pro gives unlimited backtests. You can also open the plans at any time with <b>Upgrade</b>.</p>
+  <figure><img src="img/g-paywall.jpg" alt=""><figcaption>The plans window.</figcaption></figure>
+  <div class="box g"><b>Make your free tests count</b><p>Before you spend a test, write your idea down (section 5, step 1) and set every rule. Test the full 12 years first; it tells you more than any single year.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">3</p>
+  <h2>A tour of the workspace</h2>
+  <p class="lead">Everything happens on one screen: rules on the left, the chart in the middle, results underneath.</p>
+  <figure class="call">
+    <img src="img/g-workspace.jpg" alt="">
+    <span class="dot" style="left:17%;top:2.5%">1</span>
+    <span class="dot" style="left:94%;top:2.5%">2</span>
+    <span class="dot" style="left:2%;top:13%">3</span>
+    <span class="dot" style="left:2%;top:96%">4</span>
+    <span class="dot" style="left:33%;top:7.5%">5</span>
+    <span class="dot" style="left:47%;top:7.5%">6</span>
+    <span class="dot" style="left:62%;top:45%">7</span>
+    <span class="dot" style="left:23%;top:93%">8</span>
+  </figure>
+  <ol class="legend">
+    <li><b>Market tabs.</b> EUR/USD, GBP/USD or USD/JPY. The chart and the next test use the selected market.</li>
+    <li><b>Saved results and your account.</b> Plan, saved results, sign out.</li>
+    <li><b>The rules panel.</b> Pick a strategy and set every rule. Scroll it for the test period and money settings.</li>
+    <li><b>Run backtest.</b> Tests the rules. The note above it tells you the market and period, or what's wrong with a rule.</li>
+    <li><b>Candle size.</b> 5 minutes to 1 day. Only changes the chart, never the test.</li>
+    <li><b>Summary.</b> After a run: the verdict, number of trades, average result per trade and total.</li>
+    <li><b>The chart.</b> Real prices in London time. Scroll to move, pinch or use the mouse wheel to zoom. After a run, arrows mark entries and dots mark exits.</li>
+    <li><b>Results.</b> Scroll down for the full report (section 6).</li>
+  </ol>
+  <div class="box"><b>All times on the chart are London time</b><p>Your rules can run on London or New York time (the Clock setting). The chart always shows London time, and the trade list shows times on the clock your rules use. Daylight saving is handled for you.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">4</p>
+  <h2>The words you need</h2>
+  <p class="lead">You only need a handful of terms to read every result.</p>
+  <table>
+    <tr><th style="width:24%">Term</th><th>What it means</th></tr>
+    <tr><td class="k">R</td><td>The amount you risk on one trade: the distance from entry to stop. A trade that hits a 2R target makes twice what it risked; a stopped trade loses 1R. Results in R let you compare strategies no matter what account size you use.</td></tr>
+    <tr><td class="k">Pip</td><td>The standard price step: 0.0001 on EUR/USD and GBP/USD, 0.01 on USD/JPY.</td></tr>
+    <tr><td class="k">Spread / cost</td><td>What the broker charges to open and close a trade, in pips. Taken off every trade.</td></tr>
+    <tr><td class="k">Swap</td><td>A charge for holding a trade overnight: 0.5 pip a night here, three times on Wednesday night.</td></tr>
+    <tr><td class="k">After costs / before costs</td><td>The result with and without spread and swap. Only the after-costs figure is money you'd actually make.</td></tr>
+    <tr><td class="k">Average a trade</td><td>Total result divided by the number of trades, in R. The single most useful number: +0.10R means each trade made a tenth of what it risked, on average.</td></tr>
+    <tr><td class="k">Win rate</td><td>The share of trades that made money. On its own it says little: a 35% win rate can pay if winners are big, a 70% win rate can lose if they're small.</td></tr>
+    <tr><td class="k">Worst drop (drawdown)</td><td>The biggest fall from a high point of the account to a later low, in R. This is the pain you'd have to sit through.</td></tr>
+    <tr><td class="k">Losses in a row</td><td>The longest losing streak. Ask yourself honestly whether you'd keep trading through it.</td></tr>
+    <tr><td class="k">Profit factor</td><td>Money won divided by money lost. Above 1 makes money; 1.3 or more is healthy.</td></tr>
+    <tr><td class="k">First half / second half</td><td>The test period cut in two by date. The second half is your check: an edge that only appears in one half is probably luck or fitted to the past.</td></tr>
+    <tr><td class="k">Range</td><td>The high and low that price makes between two times you choose, for example midnight to 08:00 London.</td></tr>
+    <tr><td class="k">Breakout / fake-out</td><td>A breakout follows price out of the range. A fake-out trades back the other way after price pokes out and closes back inside.</td></tr>
+  </table>
+</section>
+
+<section>
+  <p class="eyebrow">5</p>
+  <h2>Building your strategy, step by step</h2>
+  <p class="lead">Choose <b>Build your own</b> in the Strategy list. Then work through the panel from top to bottom.</p>
+
+  <h3>Step 1. Write the idea down in one sentence</h3>
+  <p>Before you touch a setting, write your idea the way you'd explain it to another trader. If you can't fill in every gap, the idea isn't ready to test yet.</p>
+  <div class="tpl">On <i>[market]</i>, mark the range from <i>[time]</i> to <i>[time]</i> <i>[London / New York]</i> time,<br>
+  only on days when it's <i>[min]</i> to <i>[max]</i> pips wide.<br>
+  When a <i>[5 / 15 / 30 / 60]</i>-minute candle <i>[breaks out / fakes out]</i> before <i>[time]</i>,<br>
+  trade it <i>[both ways / buys only / sells only]</i>.<br>
+  Stop at <i>[range middle / other side]</i>, target <i>[x]</i>R, close by <i>[time]</i>.</div>
+  <p class="small" style="margin-top:6pt">Example: "On EUR/USD, mark the range from 00:00 to 08:00 London, only when it's 15 to 40 pips wide. When a 15-minute candle closes outside it before 11:00, follow it. Stop at the other side, target 2R, close by 16:00."</p>
+
+  <h3>Step 2. Pick the market and the test period</h3>
+  <p>Choose the market in the tabs at the top. Then scroll the panel to <b>Test period</b>:</p>
+  <ul>
+    <li><b>All years</b> (2015 to 2026). Start here. It covers trending years, quiet years and shocks.</li>
+    <li><b>A single year</b> (2015 to 2026). Good for a closer look once you have a result.</li>
+    <li><b>Last 12 months</b>. Useful to see how the idea behaves in today's market.</li>
+    <li><b>Custom</b>. Any start and end date.</li>
+  </ul>
+  <p>The chart follows the period you pick, so you can scroll through exactly the prices you're testing.</p>
+
+  <div class="side">
+    <img src="img/g-panel-top.jpg" alt="">
+    <div>
+      <h3 style="margin-top:0">Step 3. Set the range</h3>
+      <table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td class="k">Clock</td><td>Whether your times are London or New York time.</td></tr>
+        <tr><td class="k">Range starts / ends</td><td>The window that forms the range. It must be at least 15 minutes long and on the same day.</td></tr>
+        <tr><td class="k">Min range (pips)</td><td>Skip days when the range is smaller. Tiny ranges give tiny stops, where the spread eats the profit. 0 means no minimum.</td></tr>
+        <tr><td class="k">Max range (pips)</td><td>Skip days when the range is bigger. Huge ranges often follow news and behave differently. 0 means no maximum.</td></tr>
+      </table>
+      <h3>Step 4. Getting in</h3>
+      <table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td class="k">Trade</td><td><b>Breakout:</b> the first candle that closes outside the range is your entry, in that direction. <b>Fake-out:</b> price pokes outside the range, then a candle closes back inside; you trade back the other way.</td></tr>
+        <tr><td class="k">Direction</td><td>Both, buys only or sells only. On a breakout only the first break of the day counts: if it goes the way you've excluded, there's no trade that day.</td></tr>
+        <tr><td class="k">Signal candle</td><td>The candle size that has to close outside (or back inside) the range: 5, 15, 30 or 60 minutes.</td></tr>
+        <tr><td class="k">Last entry</td><td>No new trades after this time. Must be after the range ends.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="side">
+    <img src="img/g-panel-bottom.jpg" alt="">
+    <div>
+      <h3 style="margin-top:0">Step 5. Getting out</h3>
+      <table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td class="k">Stop</td><td>For a breakout: at the <b>range middle</b> (smaller risk, stopped more often) or the <b>other side</b> of the range (bigger risk, more room). On a fake-out the stop always goes 2 pips past the high or low price reached.</td></tr>
+        <tr><td class="k">Target (R)</td><td>Your profit target as a multiple of the risk, from 0.25R to 10R.</td></tr>
+        <tr><td class="k">Close by</td><td>Any trade still open at this time is closed at the market price. Must be after the last entry.</td></tr>
+        <tr><td class="k">Min stop (pips)</td><td>Skip trades whose stop is closer than this. Protects you from trades where the spread is a large share of the risk.</td></tr>
+        <tr><td class="k">Fridays</td><td><b>Until 11:00:</b> no new trades after 11:00 London on Fridays. <b>Normal:</b> trade as any other day. <b>Skip:</b> no trades on Fridays.</td></tr>
+      </table>
+      <h3>Step 6. Money</h3>
+      <table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td class="k">Risk a trade ($)</td><td>Turns R into dollars. At $10, a 2R winner shows as $20. It doesn't change whether the strategy works.</td></tr>
+        <tr><td class="k">Cost a trade (pips)</td><td>The spread you pay. Starts at the market's typical cost; set it to your own broker's spread plus commission if you know it.</td></tr>
+      </table>
+      <h3>Step 7. Run it</h3>
+      <p>Press <b>Run backtest</b>. If a rule doesn't make sense (for example the last entry comes before the range ends), the field turns red and the note above the button says what to fix.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">6</p>
+  <h2>Reading your results</h2>
+  <p class="lead">Read the results from the top down. The verdict tells you where you stand; everything under it tells you why.</p>
+  <h3>The verdict</h3>
+  <figure><img src="img/g-verdict.jpg" alt=""></figure>
+  <p>Each test is checked against a <b>pass mark</b>:</p>
+  <ul>
+    <li>an average of at least <b>+0.2R a trade after costs</b>;</li>
+    <li>a worst drop of <b>under 10R</b>;</li>
+    <li>at least <b>100 trades</b>, so the result isn't luck;</li>
+    <li><b>profit in the second half</b> too.</li>
+  </ul>
+  <table>
+    <tr><th style="width:22%">Verdict</th><th>Meaning</th></tr>
+    <tr><td class="k pos">Passes</td><td>All four checks met. Worth paper trading next.</td></tr>
+    <tr><td class="k" style="color:#a8741a">Not yet</td><td>It made money after costs but missed part of the pass mark. Look at which check failed.</td></tr>
+    <tr><td class="k neg">Doesn't pay</td><td>It lost money after costs. Change the idea or move on.</td></tr>
+    <tr><td class="k">No trades</td><td>The rules never triggered. Usually the filters are too strict or the times don't fit together.</td></tr>
+  </table>
+
+  <h3>Same rules on the other markets</h3>
+  <figure><img src="img/g-compare.jpg" alt=""></figure>
+  <p>Right after your test, the same rules run on the other two markets automatically. Click a card to switch to that market's full result. A real edge often shows up on more than one market; if it only works on one, be careful.</p>
+  <h3>Key figures</h3>
+  <figure><img src="img/g-kpis.jpg" alt=""></figure>
+  <p>Trades and trades a week, win rate, the average before costs, the worst drop and the longest losing streak with the profit factor. Compare <b>before costs</b> with the verdict's after-costs figure: if the gap swallows the whole edge, the idea trades too often or risks too little per trade.</p>
+</section>
+
+<section class="cont">
+  <h3>The account curve</h3>
+  <figure><img src="img/g-equity.jpg" alt=""></figure>
+  <p>The white line is your account after costs, trade by trade; the grey dashed line is before costs. The space between them is what the broker took. The red area underneath shows every drawdown. The shaded part is the second half of the period. Look for a line that rises steadily in both halves, not one that made all its money in a single burst.</p>
+
+  <h3>First half against second half, and year by year</h3>
+  <figure><img src="img/g-halves.jpg" alt=""></figure>
+  <p>The left table compares the two halves side by side, with a sentence that sums them up. The right table shows every year. Count the profitable years: an idea that made money in 4 of 12 years depends on a few lucky stretches.</p>
+
+  <h3>How trades ended, and by weekday</h3>
+  <figure><img src="img/g-exits.jpg" alt=""></figure>
+  <p>How many trades hit the target, were stopped out or closed on time; how buys compare with sells; and results by weekday. These point to the next thing to try: if sells lose and buys win, test buys only; if most trades close on time, your target may be too far away.</p>
+</section>
+
+<section class="cont">
+  <h3>Every trade, on the chart</h3>
+  <figure><img src="img/g-trades.jpg" alt=""><figcaption>Filter winners or losers, buys or sells, and sort by any column.</figcaption></figure>
+  <p>Click any trade in the list, or any arrow on the chart, and the chart jumps to it:</p>
+  <figure><img src="img/g-zoom.jpg" alt=""><figcaption>One trade: entry (white line), stop (red dashes), target (green dashes), range edges (grey dots), and the card with the details.</figcaption></figure>
+  <div class="box g"><b>Always check a few trades by eye</b><p>Open five or six trades, winners and losers, and check that each entry is where your rules say it should be. This is how you catch a rule that doesn't mean what you thought it meant, before you trust the numbers.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">7</p>
+  <h2>Improving a strategy without fooling yourself</h2>
+  <p class="lead">The danger in backtesting isn't a bad result. It's a good-looking result that isn't real. These rules keep you honest.</p>
+  <ol class="steps">
+    <li><b>Change one thing at a time.</b> If you change the stop and the target together, you won't know which helped.</li>
+    <li><b>Write every test down.</b> Keep a simple log: what you changed, average after costs, worst drop, second half. Ten tests in, it's the only way to see the pattern.</li>
+    <li><b>Prefer reasons to numbers.</b> "The London open often fakes out first" is a reason. "15:47 worked better than 15:45" is noise. Keep changes that have a reason behind them.</li>
+    <li><b>Judge on all 12 years first.</b> A single good year proves nothing. Check single years only after the full period looks right.</li>
+    <li><b>Watch the second half.</b> If tuning only improves the first half, you're fitting the past.</li>
+    <li><b>Check the other markets.</b> An edge that also holds on a second market is far more believable.</li>
+    <li><b>Keep enough trades.</b> Every filter you add removes trades. Under about 100 trades, results are mostly chance.</li>
+    <li><b>Look at the worst drop, not just the average.</b> A strategy you'd abandon in its worst month is no use to you.</li>
+    <li><b>Know when to stop.</b> If ten honest changes don't get you close, the idea probably has no edge. Move to the next one; that's a good outcome.</li>
+  </ol>
+  <div class="box"><b>The trap of the perfect backtest</b><p>With enough settings, you can make almost anything look profitable on past data. If you find yourself adding a filter for one bad year, or a time that only works on one market, stop. The more a result depends on precise settings, the less likely it is to hold up live.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">8</p>
+  <h2>A worked example with real numbers</h2>
+  <p class="lead">Here is a real session in Backtest Lab: EUR/USD, all years (January 2015 to November 2026), $10 risk per trade, standard costs. Every figure below is an actual test result.</p>
+  <h3>The idea</h3>
+  <p>"Mark the Asian session range, midnight to 08:00 London, on days it's 15 to 40 pips wide. Follow the first 15-minute close outside it before 11:00. Stop at the middle of the range, target 1.5R, close by 16:00." These are the default settings of Build your own.</p>
+  <table>
+    <tr><th>Test</th><th>What changed</th><th class="n">Trades</th><th class="n">Win rate</th><th class="n">Avg after costs</th><th class="n">Avg before</th><th class="n">Worst drop</th><th class="n">2nd half</th></tr>
+    <tr><td class="k">A</td><td>Defaults</td><td class="n">1,713</td><td class="n">41.9%</td><td class="n neg">−0.069R</td><td class="n">−0.003R</td><td class="n">145.3R</td><td class="n neg">−0.014R</td></tr>
+    <tr><td class="k">B</td><td>Target 2R</td><td class="n">1,713</td><td class="n">38.5%</td><td class="n neg">−0.049R</td><td class="n">+0.018R</td><td class="n">120.3R</td><td class="n pos">+0.014R</td></tr>
+    <tr><td class="k">C</td><td>Stop at the other side (target 1.5R)</td><td class="n">1,713</td><td class="n">47.2%</td><td class="n neg">−0.009R</td><td class="n">+0.028R</td><td class="n">55.5R</td><td class="n pos">+0.028R</td></tr>
+    <tr><td class="k">D</td><td>Fake-out instead of breakout</td><td class="n">1,588</td><td class="n">41.6%</td><td class="n neg">−0.101R</td><td class="n">+0.028R</td><td class="n">163.1R</td><td class="n neg">−0.126R</td></tr>
+    <tr class="hl"><td class="k">E</td><td>C, with target 2R</td><td class="n">1,713</td><td class="n">46.4%</td><td class="n pos">+0.002R</td><td class="n">+0.039R</td><td class="n">49.2R</td><td class="n pos">+0.034R</td></tr>
+    <tr><td class="k">F</td><td>C, with target 1R</td><td class="n">1,713</td><td class="n">50.6%</td><td class="n neg">−0.014R</td><td class="n">+0.023R</td><td class="n">61.9R</td><td class="n pos">+0.026R</td></tr>
+    <tr><td class="k">G</td><td>C, range 20 to 50 pips</td><td class="n">1,412</td><td class="n">47.3%</td><td class="n neg">−0.019R</td><td class="n">+0.012R</td><td class="n">48.9R</td><td class="n pos">+0.003R</td></tr>
+    <tr><td class="k">H</td><td>C, close by 12:00</td><td class="n">1,713</td><td class="n">44.8%</td><td class="n neg">−0.057R</td><td class="n">−0.020R</td><td class="n">105.9R</td><td class="n neg">−0.038R</td></tr>
+  </table>
+  <h3>What the numbers say</h3>
+  <ul>
+    <li><b>The default idea loses after costs</b> (A). Before costs it's almost exactly breakeven: the spread is the whole loss. That's typical of popular ideas.</li>
+    <li><b>The stop mattered most</b> (C). Giving trades room, at the other side of the range, raised the win rate from 42% to 47% and cut the worst drop from 145R to 56R. It has a reason behind it: the middle of the range gets touched by normal noise.</li>
+    <li><b>Fading was clearly worse</b> (D), so that direction is closed.</li>
+    <li><b>Test E is the best version: +0.002R a trade.</b> It's positive after costs, and the second half is positive. The verdict is <b>Not yet</b>, and rightly so: +0.002R is $0.02 per $10 trade, the worst drop is 49R, and only 7 of 12 years made money. That's no edge you could trade.</li>
+    <li><b>Cutting trades short hurt</b> (H). Most winners need the afternoon to reach the target.</li>
+  </ul>
+  <h3>The same rules on other markets</h3>
+  <table>
+    <tr><th>Market</th><th>Rules</th><th class="n">Trades</th><th class="n">Avg after costs</th><th class="n">Worst drop</th><th class="n">Years in profit</th></tr>
+    <tr><td class="k">EUR/USD</td><td>Test C</td><td class="n">1,713</td><td class="n neg">−0.009R</td><td class="n">55.5R</td><td class="n">6 of 12</td></tr>
+    <tr><td class="k">GBP/USD</td><td>Test C</td><td class="n">1,762</td><td class="n neg">−0.060R</td><td class="n">125.1R</td><td class="n">3 of 12</td></tr>
+    <tr><td class="k">USD/JPY</td><td>Test C</td><td class="n">852</td><td class="n neg">−0.021R</td><td class="n">45.1R</td><td class="n">5 of 12</td></tr>
+  </table>
+  <p>No market rescues it. The honest conclusion: <b>the Asian range breakout has no tradeable edge after costs in this form</b>. Seven tests, a few minutes, and no money lost finding out.</p>
+  <div class="box"><b>The single-year trap, shown for real</b><p>Run the default rules (test A) on <b>2025 only</b> and you get 130 trades, a 49% win rate and <b>+0.078R a trade, +$101</b>. Shown on its own, that looks like a working strategy. Over all 12 years the same rules lose 118R. This is exactly why you start with all years.</p></div>
+  <h3>Where to go next with an idea like this</h3>
+  <p>Keep the part that helped (the wider stop) and test a new reason, one at a time: a different session (for example the New York open), trading only the direction of the bigger trend, or a different market. Each new idea gets the same treatment: all years, then halves, then other markets.</p>
+</section>
+
+<section>
+  <p class="eyebrow">9</p>
+  <h2>The popular strategies</h2>
+  <p class="lead">Five well-known setups are ready to test from the Strategy list. Each one shows its own settings in the panel.</p>
+  <table>
+    <tr><th style="width:24%">Strategy</th><th>Rules</th><th style="width:13%">Holds</th></tr>
+    <tr><td class="k">Asian range breakout</td><td>Range 00:00 to 08:00 London, 15 to 40 pips wide. First 15-minute close outside it by 11:00 is the entry. Stop at the range middle, target 1.5R, out by 16:00. Optional trend filter.</td><td>Same day</td></tr>
+    <tr><td class="k">New York open momentum</td><td>Range 08:30 to 09:00 New York. First 15-minute close outside it by 10:30 is the entry. Stop at the other side, minimum stop 5 pips, target 1.5R, out by 13:00. No Fridays.</td><td>Same day</td></tr>
+    <tr><td class="k">Asian range fade</td><td>Asian range as above. After price pokes outside, the first 15-minute close back inside is the entry the other way. Stop 2 pips past the extreme, target 1.5R.</td><td>Same day</td></tr>
+    <tr><td class="k">Monday range breakout</td><td>Tuesday to Thursday, stop orders 1 pip beyond Monday's high and low. Stop at Monday's midpoint, target 2R, out Friday 16:00 New York. One trade a week. Swap charged.</td><td>Up to a week</td></tr>
+    <tr><td class="k">Inside-day breakout</td><td>A day whose range sits inside the day before. Stop orders 1 pip beyond its high and low, stop at the other side, target 2R, out after 5 trading days. Swap charged.</td><td>Up to 5 days</td></tr>
+  </table>
+  <h3>Make one your own</h3>
+  <p>For the three range strategies, press <b>Edit these rules as your own</b> under the description. The rules are copied into Build your own, where every setting can be changed. The two swing strategies have their own settings in the panel.</p>
+</section>
+
+<section>
+  <p class="eyebrow">10</p>
+  <h2>Saving, sharing and exporting</h2>
+  <ul>
+    <li><b>Save and share</b> (top of the results) stores the result with its own link. Anyone with the link can view the result, without an account and without seeing your email. Handy for posting a result or asking someone's opinion.</li>
+    <li><b>Saved</b> (top bar) lists your saved results. Open or delete them there.</li>
+    <li><b>Trades CSV</b> downloads every trade (dates, side, prices, exit, result before and after costs, dollars) to open in Excel or Google Sheets.</li>
+  </ul>
+  <figure><img src="img/g-saved.jpg" alt=""><figcaption>Your saved results.</figcaption></figure>
+</section>
+
+<section>
+  <p class="eyebrow">11</p>
+  <h2>Before you trade it: a checklist</h2>
+  <p class="lead">A backtest is the first filter, not the last. Tick every box before real money goes near a strategy.</p>
+  <ul class="check">
+    <li>The verdict is <b>Passes</b> on all 12 years, with standard or higher costs.</li>
+    <li>The average after costs is at least +0.2R a trade, over 100 trades or more.</li>
+    <li>Both halves made money, and most years did too.</li>
+    <li>It also holds up, at least roughly, on a second market.</li>
+    <li>You checked a handful of trades on the chart and they match your rules.</li>
+    <li>You can live with the worst drop and the longest losing streak, in dollars, at the size you'd trade.</li>
+    <li>You tested with your real broker's costs in <b>Cost a trade</b>.</li>
+    <li>You've written the rules down exactly, so you'd take the same trades the test took.</li>
+    <li>You paper traded or demo traded it for at least a month and the results looked like the backtest.</li>
+    <li>You start live with a small size and increase it only after the live results agree.</li>
+  </ul>
+</section>
+
+<section class="cont">
+  <p class="eyebrow">12</p>
+  <h2>If something doesn't work</h2>
+  <table>
+    <tr><th style="width:38%">What you see</th><th>What to do</th></tr>
+    <tr><td>A field turns red and the note says the range must be at least 15 minutes</td><td>The range end must be at least 15 minutes after its start, on the same day.</td></tr>
+    <tr><td>"Last entry has to come after the range ends"</td><td>Move Last entry later, or end the range earlier.</td></tr>
+    <tr><td>"Close by has to come after the last entry"</td><td>Move Close by later than Last entry.</td></tr>
+    <tr><td>"Min range can't be bigger than max range"</td><td>Lower the minimum or raise the maximum. Use 0 for no limit.</td></tr>
+    <tr><td>Verdict says No trades</td><td>Your filters exclude every day. Widen the pip range, allow both directions, or move the times.</td></tr>
+    <tr><td>"That's a lot of tests in a minute"</td><td>There's a limit of 40 tests a minute. Wait a few seconds.</td></tr>
+    <tr><td>Upgrade to run</td><td>Your free tests are used. Choose a plan to keep testing.</td></tr>
+    <tr><td>The chart looks crowded</td><td>Pick a single year, or a smaller candle size, and click a trade to zoom to it.</td></tr>
+  </table>
+  <div class="end">
+    <p class="small"><b>Important.</b> Backtest Lab is a research tool, not financial advice. Past results don't predict the future, and a backtest can't account for slippage, missed fills or your own decisions. Trading forex puts your money at risk; only trade with money you can afford to lose. Price data: HistData.com 1-minute bars. Charts: TradingView Lightweight Charts.</p>
+  </div>
+</section>
+</body>
+</html>
