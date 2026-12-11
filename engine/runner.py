@@ -26,7 +26,7 @@ def resolve_params(preset, params, pair):
                     v = max(f["min"], v)
                 if "max" in f:
                     v = min(f["max"], v)
-                v = int(v) if v.is_integer() else v
+                v = int(v) if float(v).is_integer() else v
             elif f["type"] == "select":
                 opts = [o[0] for o in f["options"]]
                 v = next((o for o in opts if str(o) == str(v)), f["default"])
