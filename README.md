@@ -1,5 +1,9 @@
 # Backtest Lab
 
+[![Tests](https://github.com/pieterbesterza/backtest-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/pieterbesterza/backtest-lab/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/numpy-013243?logo=numpy&logoColor=white)
+
 Test forex trading ideas on 12 years of 1-minute data and get a straight answer: does it make money **after costs**, and does it still work on data it wasn't tuned on?
 
 ![Workspace](web/img/app-workspace.webp)
@@ -52,6 +56,13 @@ BT_RAW_ROOT=/path/to/data python3 server.py
 
 The first run per pair takes about 15 seconds to build the cache. After that it loads instantly.
 
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v    # engine tests on generated price data, no downloads needed
+python3 -m tests.verify_against_scripts     # full check against the original research results (needs the HistData set)
+```
+
 ## Layout
 
 ```
@@ -62,5 +73,9 @@ engine/
 server.py         web server and API
 web/              landing page, sign in, workspace, shared results
 docs/guide/       user guide with screenshots
-tests/            checks the engine against the original research results
+tests/            engine unit tests, and a check against the original research results
 ```
+
+## History
+
+Built locally in late 2026, starting from a set of research scripts, then turned into this app. Moved to GitHub in December 2026, so the early work is in the first commit and everything after it is tracked here.
